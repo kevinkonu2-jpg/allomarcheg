@@ -24,7 +24,6 @@ export type Database = {
           total_earned: number
           withdrawn_amount: number
         }
-        ComputedFields: never
         Insert: {
           admin_id: string
           available_balance?: number
@@ -63,7 +62,6 @@ export type Database = {
           title: string
           unit_price: number
         }
-        ComputedFields: never
         Insert: {
           id?: string
           order_id: string
@@ -113,7 +111,7 @@ export type Database = {
           delivery_details: Json | null
           id: string
           is_simulated: boolean
-          items: NonNullable<Json>
+          items: Json
           payment_account_phone: string | null
           payment_provider: string | null
           payment_reference: string | null
@@ -122,14 +120,13 @@ export type Database = {
           shipping_address: string | null
           total_amount: number
         }
-        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
           delivery_details?: Json | null
           id?: string
           is_simulated?: boolean
-          items?: NonNullable<Json>
+          items?: Json
           payment_account_phone?: string | null
           payment_provider?: string | null
           payment_reference?: string | null
@@ -144,7 +141,7 @@ export type Database = {
           delivery_details?: Json | null
           id?: string
           is_simulated?: boolean
-          items?: NonNullable<Json>
+          items?: Json
           payment_account_phone?: string | null
           payment_provider?: string | null
           payment_reference?: string | null
@@ -178,7 +175,6 @@ export type Database = {
           shop_id: string | null
           title: string
         }
-        ComputedFields: never
         Insert: {
           affiliate_link?: string | null
           category?: string
@@ -225,7 +221,6 @@ export type Database = {
           full_name: string | null
           id: string
         }
-        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -253,7 +248,6 @@ export type Database = {
           shop_status: string
           vendor_id: string | null
         }
-        ComputedFields: never
         Insert: {
           city: string
           created_at?: string
@@ -282,7 +276,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -303,7 +296,6 @@ export type Database = {
           id: string
           status: string
         }
-        ComputedFields: never
         Insert: {
           admin_id: string
           amount: number
@@ -333,7 +325,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_stats: { Args: never; Returns: Json }
       grant_admin: {
         Args: { _email: string; _share?: number }
         Returns: undefined
