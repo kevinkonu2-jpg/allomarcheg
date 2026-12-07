@@ -12,9 +12,12 @@ import { confirmLocalPayment, submitLocalOrder } from "@/lib/checkout.functions"
 import { PAYMENT_METHODS, paymentMethodLabel, type PaymentMethodId } from "@/lib/payments";
 import { fmt } from "@/lib/store";
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; city: string; total: number; items?: { product_id: string; quantity: number }[]; pendingOrder?: { id: string; total: number }; onCreated?: () => void; onPaid: () => void };
+type CheckoutEntryPoint = "cart" | "pending_order";
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; city: string; total: number; entryPoint: CheckoutEntryPoint; items?: { product_id: string; quantity: number }[]; pendingOrder?: { id: string; total: number }; onCreated?: () => void; onPaid: () => void };
 
-export function LocalCheckout({ open, onOpenChange, city, total, items, pendingOrder, onCreated, onPaid }: Props) {
+const ANALYTICS_STEPS = ["delivery", "provider", "account", "confirmation"] as const;
+
+export function LocalCheckout({ open, onOpenChange, city, total, entryPoint, items, pendingOrder, onCreated, onPaid }: Props) {
   const [step, setStep] = useState(pendingOrder ? 1 : 0);
   const [delivery, setDelivery] = useState({ fullName: "", city, address: "", phone: "" });
   const [method, setMethod] = useState<PaymentMethodId | null>(null);
@@ -32,9 +35,11 @@ export function LocalCheckout({ open, onOpenChange, city, total, items, pendingO
       const parsed = deliverySchema.safeParse(delivery);
       if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Coordonnées invalides.");
       if (!eligibleDeliveryCity(city, delivery.city)) return setError("Ville non desservie.");
+      window.__lovableEvents?.track?.("project.local_checkout_step_completed", { entry_point: entryPoint, step: "delivery" });
       setAccountPhone(parsed.data.phone); setStep(1);
     } else if (step === 1) {
       if (!method) return setError("Choisissez un opérateur.");
+      window.__lovableEvents?.track?.("project.local_checkout_step_completed", { entry_point: entryPoint, step: "provider", provider: method });
       setStep(2);
     } else if (step === 2) {
       const parsed = phoneSchema.safeParse(accountPhone);
@@ -47,6 +52,7 @@ export function LocalCheckout({ open, onOpenChange, city, total, items, pendingO
           const result = await create({ data: { items: items ?? [], catalogCity: city, delivery } });
           setOrder({ id: result.orderId, total: result.total }); onCreated?.();
         }
+        window.__lovableEvents?.track?.("project.local_checkout_step_completed", { entry_point: entryPoint, step: "account", ...(method ? { provider: method } : {}) });
         setStep(3);
       } catch (e) { setError(e instanceof Error ? e.message : "Impossible de créer la commande."); }
       finally { locked.current = false; setBusy(false); }
@@ -58,12 +64,17 @@ export function LocalCheckout({ open, onOpenChange, city, total, items, pendingO
     locked.current = true; setBusy(true); setError("");
     try {
       await pay({ data: { orderId: order.id, method, accountPhone, confirmed: true } });
+      window.__lovableEvents?.track?.("project.local_order_confirmed", { entry_point: entryPoint, provider: method, is_simulated: true });
       toast.success(`Paiement simulé confirmé · ${paymentMethodLabel(method)}`);
       onOpenChange(false); onPaid();
     } catch (e) { setError(e instanceof Error ? e.message : "La commande reste en attente."); }
     finally { locked.current = false; setBusy(false); }
   };
-  return <Dialog open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); }}><DialogContent onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }} onPointerDownOutside={(e) => { if (busy) e.preventDefault(); }} className="max-w-lg min-w-0">
+  return <Dialog open={open} onOpenChange={(v) => {
+    if (busy) return;
+    if (!v) window.__lovableEvents?.track?.("project.local_checkout_abandoned", { entry_point: entryPoint, step: ANALYTICS_STEPS[step] ?? "delivery", order_created: Boolean(order), ...(method ? { provider: method } : {}) });
+    onOpenChange(v);
+  }}><DialogContent onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }} onPointerDownOutside={(e) => { if (busy) e.preventDefault(); }} className="max-w-lg min-w-0">
     <DialogHeader><DialogTitle>Commande locale</DialogTitle><DialogDescription>Étape {step + 1} sur 4 · {['Livraison', 'Opérateur', 'Compte mobile', 'Confirmation'][step]}</DialogDescription></DialogHeader>
     <ol aria-label="Progression" className="grid grid-cols-4 gap-2">{[0,1,2,3].map((s) => <li key={s} className={`h-1 rounded-sm ${s <= step ? 'bg-primary' : 'bg-muted'}`} />)}</ol>
     <p className="border-b pb-3 text-sm text-muted-foreground">Simulation uniquement · aucun débit ni retrait réel</p>

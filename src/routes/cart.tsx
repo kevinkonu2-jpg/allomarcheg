@@ -47,13 +47,13 @@ function Cart() {
           <div className="mt-6 space-y-3">
             <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <span className="text-lg">Total <strong>{fmt(total)}</strong></span>
-              <Button variant="accent" size="lg" className="w-full whitespace-normal sm:w-auto" onClick={() => { if (user) setCheckoutOpen(true); else void navigate({ to: "/auth" }); }}>{user ? "Passer la commande" : "Se connecter pour commander"}</Button>
+              <Button variant="accent" size="lg" className="w-full whitespace-normal sm:w-auto" onClick={() => { if (user) { window.__lovableEvents?.track?.("project.local_checkout_started", { entry_point: "cart" }); setCheckoutOpen(true); } else void navigate({ to: "/auth" }); }}>{user ? "Passer la commande" : "Se connecter pour commander"}</Button>
             </div>
             <p className="text-xs text-muted-foreground">Paiement mobile money simulé : aucun montant réel n’est débité.</p>
           </div>
         </>
       )}
-      {checkoutOpen && <LocalCheckout open={checkoutOpen} onOpenChange={setCheckoutOpen} city={city} total={total} items={cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity }))} onCreated={clearCart} onPaid={() => { void navigate({ to: "/orders" }); }} />}
+      {checkoutOpen && <LocalCheckout open={checkoutOpen} onOpenChange={setCheckoutOpen} city={city} total={total} entryPoint="cart" items={cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity }))} onCreated={clearCart} onPaid={() => { void navigate({ to: "/orders" }); }} />}
     </div>
   );
 }

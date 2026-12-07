@@ -39,12 +39,12 @@ function Orders() {
             </div>
             <p className="mt-2 break-words">{o.items.map((i) => `${i.quantity}× ${i.title}`).join(", ")}</p>
             <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-sm"><span className="min-w-0 break-words text-muted-foreground">{o.shipping_address}</span><strong className="shrink-0">{fmt(Number(o.total_amount))}</strong></div>
-            {o.payment_status === "pending" && <Button className="mt-4 w-full sm:w-auto" variant="outline" onClick={() => setPending(o)}>Reprendre le paiement</Button>}
+            {o.payment_status === "pending" && <Button className="mt-4 w-full sm:w-auto" variant="outline" onClick={() => { window.__lovableEvents?.track?.("project.local_checkout_started", { entry_point: "pending_order" }); setPending(o); }}>Reprendre le paiement</Button>}
           </div>
         ))}
         {loading ? <p className="text-muted-foreground">Chargement…</p> : failed ? <Button variant="outline" onClick={() => { void load(); }}>Réessayer</Button> : orders.length === 0 && <p className="text-muted-foreground">Vous n’avez pas encore de commande.</p>}
       </div>
-      {pending && <LocalCheckout key={pending.id} open onOpenChange={(v) => { if (!v) setPending(null); }} city={city} total={Number(pending.total_amount)} pendingOrder={{ id: pending.id, total: Number(pending.total_amount) }} onPaid={() => { setPending(null); void load(); }} />}
+      {pending && <LocalCheckout key={pending.id} open onOpenChange={(v) => { if (!v) setPending(null); }} city={city} total={Number(pending.total_amount)} entryPoint="pending_order" pendingOrder={{ id: pending.id, total: Number(pending.total_amount) }} onPaid={() => { setPending(null); void load(); }} />}
     </div>
   );
 }

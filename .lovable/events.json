@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.local_checkout_abandoned": {
+      "event_schema_version": 1,
+      "description": "Le paiement local est fermé avant confirmation, avec ou sans commande en attente créée.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_point": {
+            "enum": [
+              "cart",
+              "pending_order"
+            ],
+            "type": "string"
+          },
+          "order_created": {
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "tmoney",
+              "flooz",
+              "wave",
+              "mtn_momo",
+              "airtel_money",
+              "moncash"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              "delivery",
+              "provider",
+              "account",
+              "confirmation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_point",
+          "step",
+          "order_created"
+        ],
+        "type": "object"
+      }
+    },
+    "project.local_checkout_started": {
+      "event_schema_version": 1,
+      "description": "Un acheteur ouvre le paiement local depuis le panier ou une commande en attente.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_point": {
+            "enum": [
+              "cart",
+              "pending_order"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_point"
+        ],
+        "type": "object"
+      }
+    },
+    "project.local_checkout_step_completed": {
+      "event_schema_version": 1,
+      "description": "Une étape de livraison, d’opérateur ou de compte mobile est validée dans le paiement local.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_point": {
+            "enum": [
+              "cart",
+              "pending_order"
+            ],
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "tmoney",
+              "flooz",
+              "wave",
+              "mtn_momo",
+              "airtel_money",
+              "moncash"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              "delivery",
+              "provider",
+              "account"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_point",
+          "step"
+        ],
+        "type": "object"
+      }
+    },
+    "project.local_order_confirmed": {
+      "event_schema_version": 1,
+      "description": "Une commande locale est relue comme payée après la confirmation explicite du paiement simulé.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry_point": {
+            "enum": [
+              "cart",
+              "pending_order"
+            ],
+            "type": "string"
+          },
+          "is_simulated": {
+            "const": true,
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "tmoney",
+              "flooz",
+              "wave",
+              "mtn_momo",
+              "airtel_money",
+              "moncash"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry_point",
+          "provider",
+          "is_simulated"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
